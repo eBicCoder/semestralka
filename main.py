@@ -3,8 +3,9 @@ import urllib.request
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-from methodsBreast import RandomForest, RF_best_params, plot_tree_from_forest 
-from methodsBreast import evaluate_model
+from methodsBreast import RandomForest, RF_best_params, better_CNN, plot_tree_from_forest 
+from methodsBreast import evaluate_RF
+from methodsBreast import CNN, normalize_data, evaluate_CNN
 
 def main():
     URL = "https://zenodo.org/records/10519652/files/breastmnist_128.npz?download=1"
@@ -39,19 +40,35 @@ def main():
     #RF_best_params(X_tr, y_tr, X_te, y_te)
 
     # nastavení parametrů
-    max_depth_RF = 15
-    n_estimators_RF = 50
-    min_samples_leaf_RF = 1
+    max_depth_RF = 10
+    n_estimators_RF = 300
+    min_samples_leaf_RF = 30
     max_features_RF = "log2"
     model_RF = RandomForest(X_tr, y_tr, 
                             max_depth=max_depth_RF, 
                             n_estimators=n_estimators_RF, 
                             min_samples_leaf=min_samples_leaf_RF, 
                             max_features=max_features_RF)
-    AUC, ACC = evaluate_model(X_te, y_te, model_RF)
+    AUC, ACC = evaluate_RF(X_te, y_te, model_RF)
     print(f"Random Forest - AUC: {AUC * 100:.2f}%, ACC: {ACC * 100:.2f}%")
 
-    plot_tree_from_forest(model_RF)
+    #plot_tree_from_forest(model_RF)
+
+    # CNN -----------------------------------------------------------------
+    X_tr_cnn, X_te_cnn = normalize_data(X_tr, X_te)
+    
+    model_CNN = CNN(X_tr_cnn, y_tr)
+
+    AUC, ACC = evaluate_CNN(X_te_cnn, y_te, model_CNN)
+    print(f"CNN - AUC: {AUC * 100:.2f}%, ACC: {ACC * 100:.2f}%")
+
+    # CNN ale moje (lepší než mikuše) ----------------------------------------
+    X_tr_cnn, X_te_cnn = normalize_data(X_tr, X_te)
+        
+    model_better_CNN = better_CNN(X_tr_cnn, y_tr)
+    
+    AUC, ACC = evaluate_CNN(X_te_cnn, y_te, model_better_CNN)
+    print(f"BETTER CNN - AUC: {AUC * 100:.2f}%, ACC: {ACC * 100:.2f}%")
 
 if __name__ == "__main__":
     main()
